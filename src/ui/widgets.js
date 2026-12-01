@@ -28,6 +28,9 @@
       for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.15})`; g.beginPath(); g.arc(Math.random() * c.width, Math.random() * c.height, Math.random() * 3 + 1, 0, 7); g.fill(); }
     };
     requestAnimationFrame(size);
+    // Fenstergröße geändert: Nebel neu auf die passende Größe legen, sonst wischt man versetzt
+    const ro = window.ResizeObserver ? new ResizeObserver(() => { if (Math.abs(c.width - mount.clientWidth) > 2) size(); }) : null;
+    if (ro) ro.observe(mount);
     let down = false, last = null;
     const wipe = e => {
       const [x, y] = pos(c, e);
@@ -41,20 +44,20 @@
     c.addEventListener('pointerleave', () => { last = null; });
     const up = () => { down = false; last = null; };
     window.addEventListener('pointerup', up);
-    return () => window.removeEventListener('pointerup', up);
+    return () => { window.removeEventListener('pointerup', up); if (ro) ro.disconnect(); };
   };
   W.steam.onImage = true;
 
   // Whiteboard: Handschrift als HTML-Overlay über dem leeren Whiteboard-Bild.
-  W.board = function (mount) {
+  W.board = function (mount, opt) {
     const ov = mount.querySelector('.overlay');
     ov.classList.add('board-ink');
-    const img = mount.querySelector('img');
-    if (img) img.classList.add('zoom-board');
-    ov.innerHTML = `<div class="col"><b>Plan</b><span>1 Klimmzüge ●</span><span>2 Kreuzheben ▲</span><span>3 Schulterdrücken ■</span><span>4 Dips ◆</span></div>
+    ov.classList.toggle('uv-lit', !!opt.uv);
+    mount.classList.add('css-board'); // gestochen scharf statt hineingezoomtem Foto
+    ov.innerHTML = `<div class="col"><b>Plan</b><span>1 Klimmzüge <i class="sym">●</i></span><span>2 Kreuzheben <i class="sym">▲</i></span><span>3 Schulterdrücken <i class="sym">■</i></span><span>4 Dips <i class="sym">◆</i></span></div>
       <div class="col"><b>Stufen</b><span>▲ + ▲ = 6</span><span>▲ + ● = 10</span><span>● − ■ = 2</span><span>■ + ▲ + ◆ = 12</span></div>
       <div class="strike">Max Bankdrücken 140 kg</div>`;
-    OCR.clue('Whiteboard: ▲+▲=6, ▲+●=10, ●−■=2, ■+▲+◆=12. Plan: ● ▲ ■ ◆.');
+    OCR.clue('Whiteboard: ▲+▲=6, ▲+●=10, ●−■=2, ■+▲+◆=12.');
   };
   W.board.onImage = true;
 
@@ -72,13 +75,13 @@
       timers.forEach(clearTimeout);
       timers = [...'2413'].map((d, i) => setTimeout(() => bars(bar, +d), i * 800));
     });
-    return () => timers.forEach(clearTimeout);
+    return () => { timers.forEach(clearTimeout); OCR.audio.stop(); };
   };
 
   W.dumbbells = function (mount) {
     mount.innerHTML = `<div class="dumbbells">${[1, 2, 3, 4].map(n => `<button class="db" data-n="${n}"><span class="eq"><span></span></span><b>${n}</b></button>`).join('')}</div>`;
     mount.querySelectorAll('.db').forEach(b => b.addEventListener('click', () => {
-      const n = +b.dataset.n; OCR.audio.note(n); bars(b.querySelector('.eq span'), n);
+      const n = +b.dataset.n; OCR.audio.note(n); bars(b.querySelector('.eq span'), n); b.classList.add('heard');
     }));
   };
 
@@ -92,7 +95,27 @@
       const ms = OCR.audio.morse('6038', onoff => led.classList.toggle('on', onoff));
       setTimeout(() => { busy = false; }, ms + 200);
     });
+    return () => { OCR.audio.stop(); led.classList.remove('on'); };
   };
+
+  // D3: Text tippt sich Zeichen für Zeichen (Klick = sofort alles)
+  W.typewriter = function (mount, opt) {
+    mount.innerHTML = '<pre class="typed mono"></pre>';
+    const pre = mount.firstChild, text = opt.lines.join('\n');
+    let i = 0, t = null;
+    const step = () => { i = Math.min(text.length, i + 2); pre.textContent = text.slice(0, i); if (i < text.length) t = setTimeout(step, 28); else pre.classList.add('done'); };
+    step(); mount.addEventListener('click', () => { i = text.length; clearTimeout(t); step(); });
+    return () => clearTimeout(t);
+  };
+
+  // Persönliche Fotos innen an der Tür von Spind 12 (data/personal.js)
+  W.spindfotos = function (mount, opt) {
+    const ov = mount.querySelector('.overlay'); ov.classList.add('spind-fotos');
+    if (opt && opt.items) mount.insertAdjacentHTML('beforeend', `<div class="spind-items">${opt.items.map(i => `<img src="assets/items/${OCR.items[i].img}.jpg" alt="${OCR.esc(OCR.items[i].name)}" title="${OCR.esc(OCR.items[i].name)}">`).join('')}</div>`);
+    ov.innerHTML = OCR.personal.spind.map((p, i) => `<figure style="--r:${[-6, 4, -2][i % 3]}deg"><img src="assets/personal/${p.img}.jpg" alt=""><figcaption>${p.cap}</figcaption></figure>`).join('');
+    ov.querySelectorAll('figure').forEach(fg => fg.addEventListener('click', () => fg.classList.toggle('zoom')));
+  };
+  W.spindfotos.onImage = true;
 
   // Laptop-Posteingang auf dem Bildschirm.
   W.mail = function (mount) {

@@ -15,7 +15,22 @@
     OCR.audio.unlock();
     OCR.audio.ambience(!!s.sound);
     if (s.flags.end) return OCR.ui.finale();
-    if (!s.intro) setTimeout(() => { if (!OCR.ui.isOpen() && $('phone').hidden) OCR.menus.intro(false); else s.intro = 1; }, 600);
+    if (!s.intro) setTimeout(() => OCR.menus.intro(false), 600); // A1: wird bei offenem Fenster eingereiht, nie übersprungen
+    else if (!s.tut) setTimeout(() => { if (!OCR.ui.isOpen()) OCR.tutorial.start(); }, 700); // neue Steuerung auch für laufende Spielstände erklären
+    startClock();
+  }
+
+  // A7: nur aktiv gespielte Zeit zählen (sichtbarer Tab, Spiel offen, Finale noch nicht erreicht)
+  let clock = null;
+  function startClock() {
+    if (clock) return;
+    let n = 0;
+    clock = setInterval(() => {
+      const s = OCR.state;
+      if (document.hidden || $('game').hidden || !$('finale').hidden || s.flags.end) return;
+      s.play = (s.play || 0) + 1000;
+      if (++n % 10 === 0) OCR.save();
+    }, 1000);
   }
 
   function title() {

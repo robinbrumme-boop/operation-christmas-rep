@@ -14,12 +14,24 @@
     seen: { empfang: 1 },
     scroll: {},      // horizontale Schwenkposition je Raum (Hochformat)
     hints: {},       // genutzte Hilfestufen "schritt-stufe"
-    clues: [],       // Notizbuch-Einträge
+    clues: [],       // interne Fundliste (wird nicht angezeigt – Spieler notieren selbst)
     sms: [],         // freigeschaltete SMS-IDs
     unread: 0,
     intro: 0, t0: 0, end: 0,
-    sound: 1, torch: 0
+    sound: 1, torch: 0,
+    play: 0,         // aktiv gespielte Millisekunden
+    panHint: 0,
+    tut: 0,          // Einführung gesehen
+    akku: 7          // Handy-Akku in %
   });
+
+  // A9: Migrationen Schritt für Schritt bis SAVE_VERSION. Beispiel für später:
+  // 2: s => { s.neuesFeld = …; s.v = 3; }
+  const MIGRATIONS = {};
+  function migrate(s) {
+    while (s && s.v < SAVE_VERSION && MIGRATIONS[s.v]) MIGRATIONS[s.v](s);
+    return s;
+  }
 
   function valid(s) {
     return s && typeof s === 'object' && s.v === SAVE_VERSION && s.flags && Array.isArray(s.inv) && typeof s.room === 'string';
@@ -45,8 +57,11 @@
 
   OCR.load = () => {
     let s = null;
-    try { s = JSON.parse(OCR.storage.getItem(KEY)); } catch (e) { s = null; }
+    let raw = null;
+    try { raw = OCR.storage.getItem(KEY); s = migrate(JSON.parse(raw)); } catch (e) { s = null; }
     if (!valid(s)) {
+      // Unlesbaren Stand nicht still wegwerfen, sondern sichern
+      if (raw) { try { OCR.storage.setItem(KEY + '.bak', raw); } catch (e) {} }
       s = null;
       try { const old = JSON.parse(OCR.storage.getItem('ocr')); if (old && old.f) s = migrateV1(old); } catch (e) { s = null; }
     }

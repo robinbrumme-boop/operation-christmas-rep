@@ -42,10 +42,10 @@
       { id: 'go_duschen', name: 'Duschen', to: 'duschen', arrow: 'right', x: 95.5, y: 40, w: 4.5, h: 22 }
     ] },
     duschen: { name: 'Duschen', img: 'duschen', hotspots: [
-      { id: 'dusche', name: 'Dusche', x: 53, y: 46, w: 8.5, h: 34 },
-      { id: 'duschspiegel', name: 'Spiegel', x: 23, y: 41.7, w: 6.4, h: 33 },
-      { id: 'klappe', name: 'Wartungsklappe', x: 62, y: 51.9, w: 6.8, h: 37 },
-      { id: 'abfluss', name: 'Abfluss', x: 40, y: 93, w: 22, h: 7 },
+      { id: 'dusche', name: 'Dusche', x: 32.5, y: 36, w: 18, h: 44 },
+      { id: 'duschspiegel', name: 'Waschbecken & Spiegel', x: 69.5, y: 58, w: 24, h: 42 },
+      { id: 'klappe', name: 'Wartungsklappe', x: 86.8, y: 28, w: 4.6, h: 10.5 },
+      { id: 'abfluss', name: 'Abfluss', x: 42, y: 92.5, w: 20, h: 7.5 },
       { id: 'go_umkleide2', name: 'Umkleide', to: 'umkleide', arrow: 'left', x: 0, y: 40, w: 4.5, h: 22 }
     ] },
     buero: { name: 'Büro', img: 'buero', lock: 'bue', hotspots: [

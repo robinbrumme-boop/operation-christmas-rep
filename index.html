@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090a">
 <title>Operation: Christmas Rep</title>
-<link rel="stylesheet" href="styles/main.css">
-<link rel="stylesheet" href="styles/phone.css">
+<link rel="stylesheet" href="styles/main.css?v=2.5.1">
+<link rel="stylesheet" href="styles/phone.css?v=2.5.1">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -39,18 +39,19 @@
   <header id="hud">
     <nav id="roombar" aria-label="Räume"></nav>
     <div id="menu">
-      <button data-menu="tasks" title="Aufgaben" aria-label="Aufgaben">☰</button>
-      <button data-menu="clues" title="Notizbuch" aria-label="Notizbuch">✎</button>
-      <button data-menu="help" title="Hilfe" aria-label="Hilfe">?</button>
-      <button data-menu="lens" title="Alles absuchen" aria-label="Alle Hotspots zeigen">⌕</button>
-      <button data-menu="phone" id="btn-phone" title="Handy" aria-label="Handy" hidden>▯<i id="badge" hidden></i></button>
-      <button data-menu="sound" id="btn-sound" title="Ton" aria-label="Ton an/aus">♪</button>
-      <button data-menu="settings" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+      <button data-menu="tasks" title="Kapitel (K)" aria-label="Kapitel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+      <button data-menu="help" title="Hilfe (H)" aria-label="Hilfe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.2" r=".6"/></svg></button>
+      <button data-menu="lens" title="Alles absuchen (Leertaste halten)" aria-label="Alle Fundstellen zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+      <button data-menu="phone" id="btn-phone" title="Handy (P)" aria-label="Handy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg><i id="badge" hidden></i></button>
+      <button data-menu="sound" id="btn-sound" title="Ton an/aus (M)" aria-label="Ton an/aus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <button data-menu="full" id="btn-full" title="Vollbild (F)" aria-label="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button data-menu="settings" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
     </div>
   </header>
   <section id="viewport">
     <div id="scene">
       <img id="scene-img" alt="">
+      <div id="scene-deco" aria-hidden="true"></div>
       <div id="scene-fx"></div>
       <div id="hotspots"></div>
       <div id="room-title"></div>
@@ -64,27 +65,33 @@
 <div id="finale" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="flash"></div>
+<img id="cursor-item" alt="" hidden>
+<div id="tutorial" hidden></div>
 
 <!-- Reihenfolge wichtig: core → data → logic → ui → main -->
-<script src="src/core/ns.js"></script>
-<script src="src/core/state.js"></script>
-<script src="src/core/audio.js"></script>
-<script src="data/items.js"></script>
-<script src="data/rooms.js"></script>
-<script src="data/story.js"></script>
-<script src="data/hints.js"></script>
-<script src="src/puzzles/codes.js"></script>
-<script src="src/inventory/inventory.js"></script>
-<script src="src/gameplay/actions.js"></script>
-<script src="src/ui/ui.js"></script>
-<script src="src/ui/widgets.js"></script>
-<script src="src/puzzles/keypad.js"></script>
-<script src="src/rooms/scene.js"></script>
-<script src="src/inventory/inventory-ui.js"></script>
-<script src="src/smartphone/phone.js"></script>
-<script src="src/ui/menus.js"></script>
-<script src="src/ui/finale.js"></script>
-<script src="src/ui/countdown.js"></script>
-<script src="src/main.js"></script>
+<script src="src/core/ns.js?v=2.5.1"></script>
+<script src="src/core/state.js?v=2.5.1"></script>
+<script src="src/core/audio.js?v=2.5.1"></script>
+<script src="data/items.js?v=2.5.1"></script>
+<script src="data/rooms.js?v=2.5.1"></script>
+<script src="data/story.js?v=2.5.1"></script>
+<script src="data/hints.js?v=2.5.1"></script>
+<script src="data/personal.js?v=2.5.1"></script>
+<script src="src/puzzles/codes.js?v=2.5.1"></script>
+<script src="src/inventory/inventory.js?v=2.5.1"></script>
+<script src="src/gameplay/actions.js?v=2.5.1"></script>
+<script src="src/ui/ui.js?v=2.5.1"></script>
+<script src="src/ui/widgets.js?v=2.5.1"></script>
+<script src="src/puzzles/keypad.js?v=2.5.1"></script>
+<script src="src/rooms/deco.js?v=2.5.1"></script>
+<script src="src/rooms/scene.js?v=2.5.1"></script>
+<script src="src/inventory/inventory-ui.js?v=2.5.1"></script>
+<script src="src/smartphone/phone.js?v=2.5.1"></script>
+<script src="src/ui/menus.js?v=2.5.1"></script>
+<script src="src/ui/finale.js?v=2.5.1"></script>
+<script src="src/ui/countdown.js?v=2.5.1"></script>
+<script src="src/ui/keys.js?v=2.5.1"></script>
+<script src="src/ui/tutorial.js?v=2.5.1"></script>
+<script src="src/main.js?v=2.5.1"></script>
 </body>
 </html>

@@ -55,12 +55,13 @@
         { if: 'bue', t: 'Das Büro ist leer. Der Keller nicht.' },
         { if: 'safe', t: 'Gut. Ihr seid besser, als ich dachte.' },
         { if: 'lager', t: 'Ihr seid zu nah dran. Dreht um.' },
-        { if: 'power', t: '…okay. Ihr habt gewonnen. Geht rein.' }
+        { if: 'power', t: '…okay. Ihr habt gewonnen. Geht rein.', tell: 1 }
       ]
     },
 
     // Anrufliste, neueste oben. dur = Gesprächsdauer oder null (verpasst).
     calls: [
+      { who: 'Nummer unterdrückt', dur: '00:14', at: '24.12. 00:21', if: 'bue' },
       { who: 'Unbekannt', dur: null, at: '23.12. 23:41' },
       { who: 'Niklas', dur: '02:48', at: '23.12. 20:12', out: 1 },
       { who: 'Elisa', dur: null, at: '23.12. 19:30' },
@@ -86,7 +87,7 @@
       bue: ['Unbekannte Nummer', 'Das Büro ist leer. Der Keller nicht.'],
       safe: ['Unbekannte Nummer', 'Gut. Ihr seid besser, als ich dachte.'],
       lager: ['Unbekannte Nummer', 'Ihr seid zu nah dran. Dreht um.'],
-      power: ['Unbekannte Nummer', '…okay. Ihr habt gewonnen. Geht rein.']
+      power: ['Unbekannte Nummer', '…okay. Ihr habt gewonnen. Geht rein. – R.']
     },
 
     finale: {

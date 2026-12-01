@@ -19,7 +19,7 @@
     else if (w > W) { w = W; h = W / A; }                                   // Querformat schmal: einpassen
     sc.style.width = w + 'px'; sc.style.height = h + 'px';
     vp.classList.toggle('pan', w > W + 2);
-    if (w > W + 2 && OCR.state && !OCR.state.panHint && !document.getElementById('game').hidden) { OCR.state.panHint = 1; OCR.save(); OCR.ui.toast('Zum Umsehen seitlich wischen · Querformat zeigt alles'); }
+    if (w > W + 2 && OCR.state && !OCR.state.panHint && !document.getElementById('game').hidden) { OCR.state.panHint = 1; OCR.save(); OCR.ui.toast('Zum Umsehen seitlich scrollen · ein breiteres Fenster zeigt alles'); }
   }
 
   function render(full) {
@@ -29,7 +29,7 @@
     if (changed) {
       sc.classList.remove('enter'); void sc.offsetWidth; sc.classList.add('enter');
       img.classList.remove('missing');
-      img.src = 'assets/rooms/' + room.img + '.jpg';
+      img.src = OCR.url('assets/rooms/' + room.img + '.jpg');
       img.onerror = () => img.classList.add('missing');
       $('room-title').textContent = room.name;
       $('room-title').classList.add('show');
@@ -38,6 +38,7 @@
       shownRoom = s.room;
     }
     sc.dataset.room = s.room;
+    $('scene-deco').innerHTML = OCR.deco ? OCR.deco.html(s.room) : '';
     sc.classList.toggle('dark', !!room.dark && !OCR.flag('power'));
     sc.classList.toggle('torch', !!room.dark && !OCR.flag('power') && !!s.torch);
     sc.classList.toggle('powered', !!room.dark && OCR.flag('power'));
@@ -82,6 +83,8 @@
       st = setTimeout(() => { const max = vp.scrollWidth - vp.clientWidth; if (max > 0) { OCR.state.scroll[OCR.state.room] = +(vp.scrollLeft / max).toFixed(3); OCR.save(); } }, 200);
     }, { passive: true });
     window.addEventListener('resize', () => { if (!$('game').hidden) relayout(); });
+    // A2: auch wenn sich nur der verfügbare Platz ändert (Inventar-Statuszeile, Vollbild …)
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!$('game').hidden) layout(); }).observe(vp);
     // Zufälliges Flackern der Szene für Atmosphäre
     (function flick() {
       setTimeout(() => {

@@ -20,7 +20,10 @@
     const rs = () => { cv.width = innerWidth; cv.height = innerHeight; };
     rs(); addEventListener('resize', rs);
     (function loop() {
-      if (!document.hidden) {
+      const inGame = document.body.classList.contains('playing') && document.getElementById('finale').hidden;
+      if (inGame && fl.drawn) { cx.clearRect(0, 0, cv.width, cv.height); fl.drawn = false; }
+      if (!document.hidden && !inGame) {
+        fl.drawn = true;
         cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = 'rgba(255,255,255,.55)';
         fl.forEach(f => { f[1] += f[2] * 0.5; f[0] += Math.sin(f[1] / 60) * 0.3; if (f[1] > cv.height) f[1] = -5; cx.beginPath(); cx.arc(f[0] % cv.width, f[1], f[2], 0, 7); cx.fill(); });
       }

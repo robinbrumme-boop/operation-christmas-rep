@@ -19,7 +19,7 @@
       if (!s.used.includes(id)) s.used.push(id);
       if (s.sel === id) s.sel = null;
     },
-    // Tippen auf ein Inventarfeld: auswählen / untersuchen / kombinieren.
+    // Klick auf ein Inventarfeld: auswählen / untersuchen / kombinieren.
     click(id) {
       const s = S();
       if (!OCR.inv.has(id)) return;

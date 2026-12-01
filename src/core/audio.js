@@ -3,6 +3,7 @@
 (function (OCR) {
   'use strict';
   let ctx = null, master = null, amb = null;
+  const live = new Set(), timers = new Set(); // A8: laufende Töne und Morse-Timer, damit Schließen sie stoppt
   const on = () => !OCR.state || OCR.state.sound !== 0;
 
   function ac() {
@@ -24,6 +25,7 @@
     g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
     o.connect(g); g.connect(master); o.start(s); o.stop(s + dur + 0.05);
+    live.add(o); o.onended = () => live.delete(o);
   }
 
   function noise(t, dur, { vol = 0.15, freq = 1200, q = 0.7, type = 'bandpass' } = {}) {
@@ -57,6 +59,10 @@
 
   OCR.audio = {
     unlock: ac,
+    stop() {
+      live.forEach(o => { try { o.stop(); } catch (e) {} }); live.clear();
+      timers.forEach(clearTimeout); timers.clear();
+    },
     play(name) { try { SFX[name] && SFX[name](); } catch (e) { /* Audio ist optional */ } },
     // Hanteltöne: Hantel n klingt mit 200 + n*90 Hz (wie in der Originalversion)
     freq: n => 200 + n * 90,
@@ -69,7 +75,7 @@
         [...MORSE[ch]].forEach(sym => {
           const d = sym === '.' ? u : 3 * u;
           tone(650, t, d, { type: 'sine', vol: 0.16 });
-          if (cb) setTimeout(() => cb(true), t * 1000), setTimeout(() => cb(false), (t + d) * 1000);
+          if (cb) { const a = setTimeout(() => { timers.delete(a); cb(true); }, t * 1000), b = setTimeout(() => { timers.delete(b); cb(false); }, (t + d) * 1000); timers.add(a); timers.add(b); }
           t += d + u;
         });
         t += 2 * u;

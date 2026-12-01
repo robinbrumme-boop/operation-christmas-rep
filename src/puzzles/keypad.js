@@ -45,9 +45,52 @@
       e.preventDefault();
       if (solved) return;
       if (OCR.codes.check(id, inp.value)) { solved = true; msg.textContent = 'ZUGANG GEWÄHRT'; msg.className = 'kp-msg good'; setTimeout(() => { if (document.contains(box)) OCR.ui.close(); onSolved(); }, 700); }
-      else { msg.textContent = 'FALSCH. Lies genauer.'; msg.className = 'kp-msg'; OCR.audio.play('error'); inp.select(); form.classList.add('bad'); setTimeout(() => form.classList.remove('bad'), 450); }
+      else { msg.textContent = OCR.codes.near(id, inp.value) || 'FALSCH. Lest genauer.'; msg.className = 'kp-msg'; OCR.audio.play('error'); inp.select(); form.classList.add('bad'); setTimeout(() => form.classList.remove('bad'), 450); }
     });
   }
 
-  OCR.keypad = { open, text };
+  // Buchstabenschloss mit Rädern: ▲/▼ klicken oder einfach tippen
+  function letters({ id, title, sub, onSolved }) {
+    const len = OCR.codes.def(id).len, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const v = Array(len).fill(0); let pos = 0, solved = false;
+    const wheels = v.map((_, i) => `<div class="wheel" data-i="${i}"><button data-d="-1" aria-label="Rad ${i + 1} hoch">▲</button><b>A</b><small>${i + 1}</small><button data-d="1" aria-label="Rad ${i + 1} runter">▼</button></div>`).join('');
+    const box = OCR.ui.show({ title, cls: 'keypad-box letters-box', html: (sub ? `<p>${sub}</p>` : '') +
+      `<div class="wheels">${wheels}</div><p class="dim small">Räder klicken oder Buchstaben tippen · Enter öffnet</p>` +
+      '<p><button class="btn btn-gold" data-open>Öffnen</button></p><p class="kp-msg"></p>' });
+    const msg = box.querySelector('.kp-msg');
+    const draw = () => box.querySelectorAll('.wheel').forEach((w, i) => { w.querySelector('b').textContent = A[v[i]]; w.classList.toggle('cur', i === pos); });
+    const tryOpen = () => {
+      if (solved) return;
+      const word = v.map(i => A[i]).join('');
+      if (OCR.codes.check(id, word)) {
+        solved = true; box.querySelector('.wheels').classList.add('ok'); msg.textContent = 'Klick.'; msg.className = 'kp-msg good'; OCR.audio.play('unlock');
+        setTimeout(() => { if (document.contains(box)) OCR.ui.close(); onSolved(); }, 800);
+      } else {
+        msg.textContent = 'Das Schloss bleibt zu.'; msg.className = 'kp-msg'; OCR.audio.play('error');
+        const w = box.querySelector('.wheels'); w.classList.add('bad'); setTimeout(() => w.classList.remove('bad'), 450);
+      }
+    };
+    box.querySelectorAll('.wheel').forEach(w => w.addEventListener('click', e => {
+      const i = +w.dataset.i, d = e.target.closest('[data-d]'); pos = i;
+      if (d) { v[i] = (v[i] + +d.dataset.d + 26) % 26; OCR.audio.play('key'); }
+      draw();
+    }));
+    box.querySelector('[data-open]').addEventListener('click', tryOpen);
+    const kd = e => {
+      if (!document.contains(box)) return document.removeEventListener('keydown', kd);
+      const k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+      if (/^[A-Z]$/.test(k)) { v[pos] = A.indexOf(k); pos = Math.min(len - 1, pos + 1); OCR.audio.play('key'); }
+      else if (k === 'ArrowUp') v[pos] = (v[pos] + 25) % 26;
+      else if (k === 'ArrowDown') v[pos] = (v[pos] + 1) % 26;
+      else if (k === 'ArrowLeft' || k === 'Backspace') pos = Math.max(0, pos - 1);
+      else if (k === 'ArrowRight') pos = Math.min(len - 1, pos + 1);
+      else if (k === 'Enter') { e.preventDefault(); return tryOpen(); }
+      else return;
+      e.preventDefault(); draw();
+    };
+    document.addEventListener('keydown', kd);
+    draw();
+  }
+
+  OCR.keypad = { open, text, letters };
 })(window.OCR = window.OCR || {});

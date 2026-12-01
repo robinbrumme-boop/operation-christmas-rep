@@ -3,6 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   let closeCb = null, cleanup = null, lastFocus = null;
+  const queue = []; // A6: Fenster, die warten, bis das aktuelle geschlossen ist
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function close() {
@@ -13,16 +14,22 @@
     const cb = closeCb; closeCb = null;
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
     if (cb) cb();
+    if (m.hidden && queue.length) setTimeout(() => { if ($('modal').hidden && queue.length) show(queue.shift()); }, 120);
   }
 
   // opt: title, img (Nahaufnahme), item (Item-Bild), html, overlay (Text auf dem Bild), widget, actions, onClose, cls
   function show(opt) {
     const m = $('modal');
-    if (!m.hidden) { if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; } }
+    // queue: true → nicht verdrängen, sondern nach dem aktuellen Fenster zeigen
+    if (opt.queue && !m.hidden) { queue.push(opt); return null; }
+    let prevCb = null;
+    if (!m.hidden) { if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; } prevCb = closeCb; }
     else lastFocus = document.activeElement;
-    closeCb = opt.onClose || null;
-    const pic = opt.img ? `<div class="closeup"><img src="assets/closeups/${opt.img}.jpg" alt="" onerror="this.classList.add('missing')"><div class="overlay">${opt.overlay || ''}</div><div class="widget-on-img"></div></div>` : '';
-    const item = opt.item ? `<img class="item-pic" src="assets/items/${opt.item}.jpg" alt="" onerror="this.remove()">` : '';
+    // Ersetzt ein Fenster ein anderes, gehen dessen Folgeaktionen nicht verloren
+    const own = opt.onClose || null;
+    closeCb = prevCb && own ? () => { prevCb(); own(); } : (own || prevCb);
+    const pic = opt.img ? `<div class="closeup"><img src="${OCR.url(`assets/closeups/${opt.img}.jpg`)}" alt="" onerror="this.classList.add('missing')"><div class="overlay">${opt.overlay || ''}</div><div class="widget-on-img"></div></div>` : '';
+    const item = opt.item ? `<img class="item-pic" src="${OCR.url(`assets/items/${opt.item}.jpg`)}" alt="" onerror="this.remove()">` : '';
     m.innerHTML = `<div class="box ${opt.cls || ''} ${opt.img ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${OCR.esc(opt.title || '')}">
       <button class="x" data-close aria-label="Schließen">✕</button>
       ${opt.title ? `<h3>${opt.title}</h3>` : ''}${pic}
@@ -41,12 +48,15 @@
     return box;
   }
 
-  function toast(text) {
-    const t = document.createElement('div');
-    t.className = 'toast'; t.textContent = text;
+  // B7: Anzeigedauer nach Textlänge (zu zweit vorlesen), optional anklickbar
+  function toast(text, onClick) {
+    const t = document.createElement(onClick ? 'button' : 'div');
+    t.className = 'toast' + (onClick ? ' clickable' : ''); t.textContent = text;
+    if (onClick) t.addEventListener('click', () => { t.remove(); onClick(); });
     $('toasts').appendChild(t);
-    setTimeout(() => t.classList.add('out'), 2400);
-    setTimeout(() => t.remove(), 3000);
+    const ms = Math.max(3500, text.length * 60);
+    setTimeout(() => t.classList.add('out'), ms);
+    setTimeout(() => t.remove(), ms + 600);
   }
 
   function fx(name) {
@@ -66,7 +76,7 @@
     OCR.save();
     setTimeout(() => {
       fx('vibrate');
-      toast('Neue Nachricht · ' + from + ': „' + text + '“');
+      toast('Neue Nachricht · ' + from + ': „' + text + '“ – klicken zum Lesen', () => OCR.phone.open('sms'));
       OCR.ui.render();
     }, 900);
   }
@@ -88,6 +98,7 @@
     finale: () => OCR.finale.show(),
     keypad: opt => OCR.keypad.open(opt),
     textlock: opt => OCR.keypad.text(opt),
+    letters: opt => OCR.keypad.letters(opt),
     isOpen: () => !$('modal').hidden
   };
 })(window.OCR = window.OCR || {});
