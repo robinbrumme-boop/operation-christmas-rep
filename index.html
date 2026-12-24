@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090a">
+<title>Operation: Christmas Rep</title>
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/phone.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- Countdown bis 24.12.2026 00:00 -->
+<section id="countdown" hidden>
+  <div class="cd-inner">
+    <p class="cd-kicker">IRONVAULT FITNESS · 23.12. · 23:41 · 1 verpasster Anruf</p>
+    <h1>OPERATION<br><span>CHRISTMAS REP</span></h1>
+    <div id="cd-time" class="cd-time" aria-live="polite"></div>
+    <p>Etwas ist passiert. Und du hast keine Ahnung, was dich erwartet.</p>
+    <p><i>Manche Geschenke sollte man besser nicht auspacken.</i></p>
+    <p class="cd-date">24.12.2026 – 00:00 Uhr</p>
+  </div>
+</section>
+
+<!-- Titelbildschirm -->
+<section id="title" hidden>
+  <div class="title-bg"></div>
+  <div class="title-inner">
+    <p class="cd-kicker">Ein Weihnachts-Adventure</p>
+    <h1>OPERATION<br><span>CHRISTMAS REP</span></h1>
+    <button id="btn-start" class="btn-gold">Spiel beginnen</button>
+    <p class="title-note">Mit Ton spielen. Kopfhörer empfohlen.</p>
+  </div>
+</section>
+
+<!-- Spiel -->
+<main id="game" hidden>
+  <header id="hud">
+    <nav id="roombar" aria-label="Räume"></nav>
+    <div id="menu">
+      <button data-menu="tasks" title="Aufgaben" aria-label="Aufgaben">☰</button>
+      <button data-menu="clues" title="Notizbuch" aria-label="Notizbuch">✎</button>
+      <button data-menu="help" title="Hilfe" aria-label="Hilfe">?</button>
+      <button data-menu="lens" title="Alles absuchen" aria-label="Alle Hotspots zeigen">⌕</button>
+      <button data-menu="phone" id="btn-phone" title="Handy" aria-label="Handy" hidden>▯<i id="badge" hidden></i></button>
+      <button data-menu="sound" id="btn-sound" title="Ton" aria-label="Ton an/aus">♪</button>
+      <button data-menu="settings" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+    </div>
+  </header>
+  <section id="viewport">
+    <div id="scene">
+      <img id="scene-img" alt="">
+      <div id="scene-fx"></div>
+      <div id="hotspots"></div>
+      <div id="room-title"></div>
+    </div>
+  </section>
+  <footer id="inventory" aria-label="Inventar"></footer>
+</main>
+
+<div id="modal" class="modal" hidden></div>
+<div id="phone" class="phone-wrap" hidden></div>
+<div id="finale" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="flash"></div>
+
+<!-- Reihenfolge wichtig: core → data → logic → ui → main -->
+<script src="src/core/ns.js"></script>
+<script src="src/core/state.js"></script>
+<script src="src/core/audio.js"></script>
+<script src="data/items.js"></script>
+<script src="data/rooms.js"></script>
+<script src="data/story.js"></script>
+<script src="data/hints.js"></script>
+<script src="src/puzzles/codes.js"></script>
+<script src="src/inventory/inventory.js"></script>
+<script src="src/gameplay/actions.js"></script>
+<script src="src/ui/ui.js"></script>
+<script src="src/ui/widgets.js"></script>
+<script src="src/puzzles/keypad.js"></script>
+<script src="src/rooms/scene.js"></script>
+<script src="src/inventory/inventory-ui.js"></script>
+<script src="src/smartphone/phone.js"></script>
+<script src="src/ui/menus.js"></script>
+<script src="src/ui/finale.js"></script>
+<script src="src/ui/countdown.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
