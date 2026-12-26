@@ -34,7 +34,7 @@
       const extra = it.read ? OCR.story[it.read] : '';
       const morse = id === 'zettel'
         ? '<div class="morse">' + Object.entries(OCR.story.morse).map(([d, m]) => `<span><b>${d}</b> ${m}</span>`).join('') + '</div>' : '';
-      OCR.ui.show({ title: it.name, item: it.img, html: `<p>${it.desc}</p>${extra}${morse}` });
+      OCR.ui.show({ title: it.name, item: it.big ? null : it.img, html: `<p>${it.desc}</p>${extra}${morse}` });
       if (id === 'zettel') OCR.clue('Zettel: letzte Ziffer jedes Codes (Spind, Büro, Laptop, Tresor, Hantelfach) → Tür ganz hinten.');
     },
     combine(a, b) {

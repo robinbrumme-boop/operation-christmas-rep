@@ -3,17 +3,22 @@
 // hideIf/showIf = Flag oder Gegenstand, prop = kleines Objektbild, das in die Szene gesetzt wird.
 (function (OCR) {
   'use strict';
-  OCR.roomOrder = ['empfang', 'training', 'hantel', 'umkleide', 'duschen', 'buero', 'lager', 'technik'];
+  OCR.roomOrder = ['empfang', 'keller', 'training', 'hantel', 'umkleide', 'duschen', 'buero', 'lager', 'technik'];
   OCR.rooms = {
     empfang: { name: 'Empfang', img: 'empfang', hotspots: [
       { id: 'smartphone', name: 'Smartphone', x: 51.5, y: 76.5, w: 6, h: 6.5, prop: 'handy', flat: true, hideIf: 'phone' },
       { id: 'tresen', name: 'Empfangstresen', x: 28.3, y: 82, w: 46.4, h: 18 },
       { id: 'baum', name: 'Firmenschild', x: 46.5, y: 41.5, w: 10, h: 10 },
       { id: 'plakat', name: 'Plakat', x: 1.8, y: 51, w: 5, h: 14 },
-      { id: 'keller', name: 'Kellertür', x: 18.5, y: 49, w: 10.7, h: 46 },
+      { id: 'keller', name: 'Kellertür', to: 'keller', x: 18.5, y: 49, w: 10.7, h: 46 },
       { id: 'buerotuer', name: 'Bürotür', x: 83, y: 40, w: 11.2, h: 60 },
       { id: 'go_training', name: 'Trainingsfläche', to: 'training', arrow: 'right', x: 95, y: 42, w: 5, h: 22 },
       { id: 'go_umkleide', name: 'Umkleide', to: 'umkleide', arrow: 'left', x: 0, y: 22, w: 5, h: 22 }
+    ] },
+    keller: { name: 'Keller', img: 'keller', hotspots: [
+      { id: 'korb', name: 'Basketballkorb', x: 37.6, y: 44, w: 13.2, h: 15 },
+      { id: 'kellerregal', name: 'Altes Regal', x: 76, y: 70, w: 9.5, h: 15 },
+      { id: 'go_empfang5', name: 'Treppe nach oben', to: 'empfang', arrow: 'left', x: 0, y: 40, w: 4.5, h: 22 }
     ] },
     training: { name: 'Trainingsfläche', short: 'Training', img: 'training', hotspots: [
       { id: 'bank', name: 'Bankdrücken', x: 0.5, y: 86, w: 25.4, h: 14 },

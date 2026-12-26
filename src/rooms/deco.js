@@ -10,6 +10,7 @@
       // Echtes Schild über der KI-Schrift + Lichterkette an der Tresenkante
       `<div class="d-sign" style="${at(44, 40.5, 15)}">IRONVAULT<small>FITNESS</small></div>` +
       `<div class="d-row" style="${at(28.5, 79.2, 46)}">${lights(22)}</div>`,
+    keller: () => `<div class="d-cone" style="left:30%;top:20%;width:40%;height:75%"></div>`,
     training: () =>
       // Weiße Tafel über dem Plakat (keine fremden Personen), Messingschilder an den vier Geräten
       `<div class="d-board" style="${at(0.8, 38.5, 19.5, 32)}"><i></i><i></i><i></i><i></i></div>` +

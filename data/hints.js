@@ -47,8 +47,8 @@
       'Lest die allererste Nachricht noch einmal – sie steht im Kapitel-Menü ☰.',
       'Der letzte Satz lautet: Frohe Weihnachten.'] },
     { done: 'nerds', title: 'Fünf Kugeln', h: [
-      'Das Geschenk hat ein Schloss mit fünf Buchstaben. Im ganzen Studio hängen Christbaumkugeln mit Zahlen.',
-      'Fünf Kugeln in fünf Räumen, jede mit Zahl und Buchstabe. Schreibt sie euch auf und ordnet sie nach der Zahl.',
+      'Das Geschenk hat ein Schloss mit fünf Buchstaben. Im ganzen Studio hängen beschriftete Christbaumkugeln.',
+      'Fünf Kugeln in fünf Räumen, jede mit einem Buchstaben. Welches Wort ergeben die fünf Buchstaben? Eins, das er gern über euch sagt.',
       'Empfang N · Spind E · Hantelbereich R · Duschen D · Weihnachtsbaum S → NERDS.'] },
     { done: 'end', title: 'Bescherung', h: [
       'Ihr seid fast da.',

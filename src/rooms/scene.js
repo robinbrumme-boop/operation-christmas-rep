@@ -55,6 +55,7 @@
       `<button data-room="${r}" class="${r === s.room ? 'on' : ''}">${OCR.esc(OCR.rooms[r].short || OCR.rooms[r].name)}</button>`).join('');
 
     if (changed || full) relayout();
+    if (OCR.basket) { if (s.room === 'keller') requestAnimationFrame(() => OCR.basket.mount()); else OCR.basket.unmount(); }
   }
 
   function relayout() {

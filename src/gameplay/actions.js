@@ -7,14 +7,12 @@
   const has = id => OCR.inv.has(id);
   const say = (html, opt = {}) => OCR.ui.show(Object.assign({ html: `<p>${html}</p>` }, opt));
   const done = () => { OCR.save(); OCR.ui.render(); };
-  // Bedienhinweis, wenn der passende Gegenstand schon im Inventar liegt (B6)
-  const useHint = (item, target) => has(item) ? `<p class="use-hint">Wählt ${OCR.items[item].name === 'Schlüssel' ? 'den' : 'die'} <b>${OCR.items[item].name}</b> im Inventar und klickt dann auf ${target}.</p>` : '';
 
   // Christbaumkugeln für das Buchstabenschloss (data/personal.js)
   function kugel(n) {
     const k = OCR.personal.kugeln[n - 1];
     if (!f(k.flag)) { OCR.setFlag(k.flag); OCR.clue(`Christbaumkugel ${k.n}: „${k.l}“ – ${k.where}.`); OCR.save(); OCR.ui.render(); }
-    return `<span class="kugel"><b>${k.n}</b>${k.l}</span>`;
+    return `<span class="kugel">${k.l}</span>`;
   }
 
   function solve(flag, clue) {
@@ -30,7 +28,9 @@
     const s = S();
     if (!OCR.rooms[room]) return;
     if (!OCR.roomOpen(room)) { OCR.audio.play('locked'); return OCR.ui.toast('Verschlossen.'); }
+    const first = !s.seen[room];
     s.room = room; s.seen[room] = 1; s.sel = null;
+    if (first && room === 'keller') setTimeout(() => OCR.ui.toast('Der Keller. Kein Robin. Nur vier Bälle und ein Korb …'), 900);
     if (room === 'technik' && (s.akku || 7) < 50) { s.akku = 100; OCR.ui.toast('Am Rack hängt ein Ladekabel. Das Handy lädt – 100 %.'); }
     OCR.save();
     OCR.emit('room', room);
@@ -56,17 +56,11 @@
       OCR.ui.show({ title: 'Plakat', cls: 'poster-box', html: `<figure class="poster"><figcaption><b>${P.title}</b><small>${P.sub}</small></figcaption><img src="assets/personal/${P.img}.jpg" alt=""><p>Kein Schmerz, kein Gewinn.</p></figure><p>Das Plakat hängt schief. Irgendwer hat mit Kuli Herzchen daneben gemalt.</p>` });
     },
     baum: () => say('IRONVAULT FITNESS in Messingbuchstaben. Darunter klebt mit Tesafilm eine rote Christbaumkugel, mit Edding beschriftet: ' + kugel(1), { title: 'Firmenschild' }),
-    keller() {
-      OCR.clue('Kellertor: verschlossen, seit Monaten unbenutzt.');
-      say(f('lap') ? 'Das Gittertor ist rostig verschlossen. Spinnweben, unberührter Staub. Hier war seit Monaten niemand – die Nachricht über den Keller war eine Lüge.'
-        : 'Hinter der Tür: ein rostiges Gittertor vor einer Treppe in die Dunkelheit. Kalte Luft steigt herauf. Das Schloss ist eingerostet, auf den Stufen liegt unberührter Staub.',
-      { title: 'Kellertür', img: 'keller' });
-    },
     buerotuer: {
       accepts: ['schluessel'], openTo: ['bue', 'buero'],
       run() {
         if (f('bue')) return OCR.goto('buero');
-        if (S().sel !== 'schluessel') return say('Die Bürotür hat zwei Sicherungen: ein Schlüsselloch und ein Zahlenfeld. Ohne Schlüssel kommt ihr nicht weiter.' + useHint('schluessel', 'die Tür'), { title: 'Bürotür' });
+        if (S().sel !== 'schluessel') return say('Die Bürotür hat zwei Sicherungen: ein Schlüsselloch und ein Zahlenfeld. Ohne Schlüssel kommt ihr nicht weiter.', { title: 'Bürotür' });
         OCR.ui.keypad({ id: 'buero', title: 'Bürotür', sub: 'Der Schlüssel dreht sich. Jetzt fehlt der Code.', onSolved() {
           solve('bue', 'Bürotür: Code 2412.');
           OCR.goto('buero');
@@ -78,6 +72,10 @@
       }
     },
 
+    // ---------- KELLER ----------
+    korb: () => say('Ein alter Basketballkorb, an die Wand geschraubt. Darüber mit Kreide: „Wer trifft, dem geht ein Licht auf.“', { title: 'Basketballkorb' }),
+    kellerregal: () => say('Ein wackeliges Regal: eine Ballpumpe, ein Trikot mit der Nummer 12 und eine Strichliste mit Treffern. Wessen Rekord das wohl ist?', { title: 'Altes Regal' }),
+
     // ---------- TRAINING ----------
     bank: () => machine('Bankdrücken', 'III'),
     squat: () => machine('Kniebeugen-Rack', 'I'),
@@ -88,7 +86,7 @@
       run() {
         const sel = S().sel;
         if (sel === 'uv_leer') return say('Ihr drückt den Schalter. Nichts. Die Lampe braucht Strom.', { title: 'Spiegel' });
-        if (sel !== 'uv') return say('Nur eure müden Spiegelbilder und die Geräte dahinter. Auf dem Glas schimmern feine Schlieren – als hätte jemand darauf geschrieben.' + (has('uv') ? useHint('uv', 'den Spiegel') : ''), { title: 'Spiegel', img: 'spiegel' });
+        if (sel !== 'uv') return say('Nur eure müden Spiegelbilder und die Geräte dahinter. Auf dem Glas schimmern feine Schlieren – als hätte jemand darauf geschrieben.', { title: 'Spiegel', img: 'spiegel' });
         OCR.setFlag('uvm'); OCR.clue('Spiegel (UV): Symbole zählen, nicht Gewichte. Plan von oben nach unten lesen.'); done();
         OCR.ui.show({ title: 'Spiegel im UV-Licht', img: 'spiegel', widget: 'uv',
           overlay: 'Die Wahrheit hängt an der Tafel.<br>Symbole zählen, nicht Gewichte.<br>Lest den Plan von oben nach unten.',
@@ -102,7 +100,7 @@
         if (uv) { OCR.setFlag('uvboard'); OCR.clue('Whiteboard im UV-Licht: Plan ● ▲ ■ ◆ (von oben nach unten).'); done(); }
         OCR.ui.show({ title: uv ? 'Whiteboard im UV-Licht' : 'Whiteboard', img: 'whiteboard', widget: 'board', uv,
           html: uv ? '<p>Im violetten Licht leuchten neben den Übungen Symbole auf.</p>'
-            : '<p>Neben den Übungen sind Lücken – als hätte jemand dort mit unsichtbarer Tinte etwas markiert.</p>' + (S().sel === 'uv_leer' ? '<p>Die Lampe bleibt dunkel. Sie braucht Batterien.</p>' : useHint('uv', 'die Tafel')) });
+            : '<p>Neben den Übungen sind Lücken – als hätte jemand dort mit unsichtbarer Tinte etwas markiert.</p>' + (S().sel === 'uv_leer' ? '<p>Die Lampe bleibt dunkel. Sie braucht Batterien.</p>' : '') });
       }
     },
     lautsprecher() {
@@ -113,7 +111,7 @@
       accepts: ['karte'], openTo: ['lager', 'lager'],
       run() {
         if (f('lager')) return OCR.goto('lager');
-        if (S().sel !== 'karte') return say('Eine schwere Stahltür. Daneben ein Kartenleser, die Leuchte blinkt rot. Darunter ein Zahlenfeld mit fünf Stellen.' + useHint('karte', 'die Tür'), { title: 'Tür: Lager' });
+        if (S().sel !== 'karte') return say('Eine schwere Stahltür. Daneben ein Kartenleser, die Leuchte blinkt rot. Darunter ein Zahlenfeld mit fünf Stellen.', { title: 'Tür: Lager' });
         OCR.ui.keypad({ id: 'lager', title: 'Lager – Kartenleser', sub: 'Die Leuchte springt auf Gelb. Fünf Ziffern.', onSolved() {
           solve('lager', 'Lagertür geöffnet (22843).');
           OCR.goto('lager');
@@ -131,7 +129,7 @@
       OCR.ui.keypad({ id: 'hantelfach', title: 'Hantelfach', sub: 'Ein schmaler Wandschrank mit Zahlenfeld. Auf dem Schild: HANTELFACH.', onSolved() {
         solve('hf', 'Hantelfach (2413): Foto.');
         OCR.inv.give('foto'); done();
-        OCR.ui.show({ title: 'Hantelfach', item: 'foto', html: OCR.story.foto });
+        OCR.ui.show({ title: 'Hantelfach', html: OCR.story.foto });
       } });
     },
     muell: () => say('Ein Kabelzugturm. Am Gewichtsstapel klemmt eine Quittung über zwölf Lichterketten, Datum 01.12. Oben am Seil baumelt eine Christbaumkugel: ' + kugel(3), { title: 'Kabelzugturm' }),
@@ -170,7 +168,7 @@
       run() {
         if (f('klappe')) return say('Die Wartungsklappe steht offen. Rohre, Ventile, sonst nichts.', { title: 'Wartungsklappe' });
         if (!f('wiped')) return say(S().sel === 'schluessel' ? 'Ihr sucht ein Schlüsselloch – vergeblich. Nur glattes, verschraubtes Blech.' : 'Eine kleine Wartungsklappe aus glattem Blech. Kein Griff, kein Schloss. Als sollte sie niemand bemerken.', { title: 'Wartungsklappe' });
-        if (S().sel !== 'schluessel') return say('Jetzt seht ihr es: Unter einem halb abgelösten Aufkleber sitzt ein kleines Schlüsselloch.' + useHint('schluessel', 'die Klappe'), { title: 'Wartungsklappe' });
+        if (S().sel !== 'schluessel') return say('Jetzt seht ihr es: Unter einem halb abgelösten Aufkleber sitzt ein kleines Schlüsselloch.', { title: 'Wartungsklappe' });
         OCR.inv.give('sicherung', true);
         solve('klappe', 'Wartungsklappe: Sicherung gefunden.');
         OCR.ui.show({ title: 'Wartungsklappe', item: 'sicherung_item', html: '<p>Der Messingschlüssel passt. Hinter der Klappe, mit Klebeband an ein Rohr geklebt: eine Sicherung. Daneben in seiner Schrift: „Für hinten.“</p>' });
@@ -206,7 +204,7 @@
       accepts: ['sicherung'],
       run() {
         if (f('power')) return say('Alle Sicherungen sitzen. Ein leises Summen.', { title: 'Sicherungskasten', img: 'sicherung' });
-        if (S().sel !== 'sicherung') return say('Ein Sicherungskasten. In der untersten Reihe fehlt eine Sicherung – genau beim Schalter „TECHNIK“.' + useHint('sicherung', 'den Kasten'), { title: 'Sicherungskasten', img: 'sicherung' });
+        if (S().sel !== 'sicherung') return say('Ein Sicherungskasten. In der untersten Reihe fehlt eine Sicherung – genau beim Schalter „TECHNIK“.', { title: 'Sicherungskasten', img: 'sicherung' });
         OCR.inv.take('sicherung');
         solve('power', 'Strom im Lager wiederhergestellt.');
         OCR.ui.fx('power'); OCR.audio.play('power');
@@ -232,14 +230,14 @@
           // D3: Die erste Nachricht tippt sich neu – dann der eigentliche letzte Satz
           OCR.ui.show({ title: 'Bildschirm im Rack', cls: 'terminal-box', widget: 'typewriter',
             lines: OCR.story.intro.map(t => t.replace(/<[^>]+>/g, '')).concat(['', 'Der letzte Satz zählt.', 'Meiner kommt noch.']),
-            html: '', onClose: () => say('Die Kette am Geschenk klickt. Übrig bleibt ein Schloss mit fünf Buchstabenrädern – „1 – 2 – 3 – 4 – 5“. Am Baum hängen Kugeln mit Zahlen …', { title: 'Geschenk' }) });
+            html: '', onClose: () => say('Die Kette am Geschenk klickt. Übrig bleibt ein Schloss mit fünf Buchstabenrädern. Am Baum hängt eine Kugel mit einem Buchstaben – waren da nicht noch mehr?', { title: 'Geschenk' }) });
         } });
     },
     geschenke() {
       if (!f('final')) return say('Ein Paket in Geschenkpapier, mit einer Kette am Tischbein gesichert. Das Schloss ist elektronisch.', { title: 'Geschenk' });
       const open = () => { if (!f('end')) { OCR.setFlag('end'); S().end = Date.now(); OCR.save(); } OCR.ui.finale(); };
       if (f('nerds')) return open();
-      OCR.ui.letters({ id: 'geschenk', title: 'Geschenk – Buchstabenschloss', sub: 'Das Licht hat das Schloss freigegeben. Jetzt fehlen fünf Buchstaben. Eingraviert: „1 – 2 – 3 – 4 – 5“.',
+      OCR.ui.letters({ id: 'geschenk', title: 'Geschenk – Buchstabenschloss', sub: 'Das Licht hat das Schloss freigegeben. Jetzt fehlen fünf Buchstaben – ein Wort.',
         onSolved() { solve('nerds', 'Buchstabenschloss: NERDS.'); OCR.ui.fx('success'); open(); } });
     },
     tannenbaum: () => say('Ein echter Baum, voll behängt. Ein Anhänger: „Für N + E. Nicht vor Mitternacht öffnen.“ Eine Kugel ist anders als die anderen – beschriftet: ' + kugel(5), { title: 'Weihnachtsbaum' }),

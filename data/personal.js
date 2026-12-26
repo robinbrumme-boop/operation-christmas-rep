@@ -41,7 +41,7 @@
     realWorld: 'Klappt jetzt den Laptop zu. Es gibt kein echtes Geschenk – das Geschenk ist die gemeinsame Zeit. Puhhhh.',
     // Bonusfrage am Glühwein, die nur ihr beantworten könnt (null = aus). Beispiel:
     // question: { q: 'Wo war unser erster gemeinsamer Urlaub?', a: ['gardasee'], reward: 'Richtig. Darauf trinken wir gleich.' },
-    question: { q: 'Wie lautet meine Diagnose von Dr. Niklas? Manchmal muss es auch nicht so fachlich sein.', a: ['demenzrobin', 'demenz robin'], reward: 'Richtig. Diagnose bestätigt – deshalb habe ich im Anruf auch meinen Satz vergessen.' },
+    question: { q: 'Wie lautet meine Diagnose von Dr. Niklas? Manchmal muss es auch nicht so fachlich sein.', a: ['demenzrobin', 'demenz robin', 'demenz'], reward: 'Richtig. Diagnose bestätigt – deshalb habe ich im Anruf auch meinen Satz vergessen.' },
 
     // Christbaumkugeln für das Buchstabenschloss am Geschenk (Reihenfolge = Nummer)
     kugeln: [

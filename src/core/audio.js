@@ -52,6 +52,8 @@
     water: () => noise(0, 3, { vol: 0.12, freq: 4000, q: 0.2 }),
     power: () => { tone(50, 0, 1.8, { type: 'sawtooth', vol: 0.12, slide: 70 }); noise(0, 0.2, { vol: 0.3, freq: 800 }); [784, 988, 1175].forEach((f, i) => tone(f, 0.9 + i * 0.15, 0.6, { type: 'triangle', vol: 0.06 })); },
     door: () => { noise(0, 0.5, { vol: 0.15, freq: 300 }); tone(60, 0, 0.4, { type: 'sine', vol: 0.15 }); },
+    bounce: () => { tone(110, 0, 0.09, { type: 'sine', vol: 0.22, slide: -40 }); noise(0, 0.05, { vol: 0.12, freq: 400 }); },
+    swish: () => { noise(0, 0.35, { vol: 0.14, freq: 2500, q: 0.4 }); [784, 1047].forEach((f, i) => tone(f, 0.2 + i * 0.12, 0.3, { type: 'triangle', vol: 0.07 })); },
     bell: () => [1568, 2093, 1568].forEach((f, i) => tone(f, i * 0.12, 0.8, { type: 'sine', vol: 0.06 }))
   };
 

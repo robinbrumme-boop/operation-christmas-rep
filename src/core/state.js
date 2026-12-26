@@ -22,7 +22,8 @@
     play: 0,         // aktiv gespielte Millisekunden
     panHint: 0,
     tut: 0,          // Einführung gesehen
-    akku: 7          // Handy-Akku in %
+    akku: 7,         // Handy-Akku in %
+    korb: 0          // Basketball-Treffer im Keller
   });
 
   // A9: Migrationen Schritt für Schritt bis SAVE_VERSION. Beispiel für später:

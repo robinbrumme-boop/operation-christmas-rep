@@ -9,7 +9,7 @@
     zettel:     { name: 'Zettel', img: 'zettel', desc: 'Ein zerknitterter Zettel in seiner Handschrift.', read: 'zettel' },
     schluessel: { name: 'Schlüssel', img: 'schluessel', desc: 'Ein alter Messingschlüssel mit rotem Geschenkband.' },
     karte:      { name: 'Zugangskarte', img: 'karte', desc: 'Weiße Karte mit Magnetstreifen. Aufdruck: LAGER.' },
-    foto:       { name: 'Foto', img: 'foto', desc: 'Ein Sofortbild aus dem Hantelfach.', read: 'foto' },
+    foto:       { name: 'Foto', img: 'foto', desc: 'Ein Sofortbild aus dem Hantelfach.', read: 'foto', big: true },
     sicherung:  { name: 'Sicherung', img: 'sicherung_item', desc: 'Eine Keramik-Schmelzsicherung, 16 A. Passt in einen Sicherungskasten.' }
   };
 

@@ -22,7 +22,8 @@
       <p><b>Der letzte Satz zählt.</b></p>`,
     morse: { 0: '−−−−−', 1: '·−−−−', 2: '··−−−', 3: '···−−', 4: '····−', 5: '·····', 6: '−····', 7: '−−···', 8: '−−−··', 9: '−−−−·' },
 
-    foto: `<p>Ein Sofortbild: er, vor drei Wochen, umgeben von Kartons und Lichterketten – im Hintergrund ein Regal, das verdächtig nach dem Lager aussieht.</p>
+    foto: `<figure class="sofortbild"><img src="assets/personal/p_jackpot.jpg" alt=""></figure>
+      <p>Ein Sofortbild: er und Niklas, Kopf an Kopf, mit Jackpot-Filter – dreimal sein Gesicht in der Walze. Darüber: „I hit the Jackpot with you“.</p>
       <p>Auf der Rückseite, mit Edding: <i>„Sieht aus, als plane jemand etwas Großes.“</i></p>`,
 
     notes: [

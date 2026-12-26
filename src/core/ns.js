@@ -1,7 +1,7 @@
 // Namensraum + kleine Helfer. Wird als erstes Script geladen.
 (function (OCR) {
   'use strict';
-  OCR.version = '2.5.1';
+  OCR.version = '2.6.2';
   // Versionsnummer an Bild-Adressen: nach Updates keine alten Bilder aus dem Cache
   OCR.url = p => p + '?v=' + OCR.version;
   // Spielstart: 24.12.2026 00:00 Uhr deutscher Zeit (MEZ = UTC+1)
